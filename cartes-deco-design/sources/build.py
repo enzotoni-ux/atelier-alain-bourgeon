@@ -47,13 +47,15 @@ _MP = json.load(open(os.path.join(HERE, "mono_paths.json")))
 _mid = [0]
 
 
-def mono(fs, mode="light"):
-    """Monogramme officiel du site (logo-3d-face.png, vectorisé) + extrusion 3D."""
+def mono(fs, mode="light", thick=False):
+    """Monogramme officiel du site (logo-3d-face.png, vectorisé) + extrusion 3D.
+    thick=True : lettres épaissies (contour), extrusion plus profonde, tons plus foncés."""
     _mid[0] += 1
     u = f"m{_mid[0]}"
     W, H = _MP["w"], _MP["h"]
-    pad = 56
-    n, step = 16, 3.2
+    pad = 56 + (60 if thick else 0)
+    n, step = (26, 3.4) if thick else (16, 3.2)
+    sw = 17  # épaississement des lettres (unités du tracé 1024)
     if mode == "dark":
         bx, fx = "#1d0a52", "#6e6a92"
         gv = ("#b79bff", "#7c4ae6", "#5a2cc4", "#9a72ff")
@@ -62,22 +64,33 @@ def mono(fs, mode="light"):
         bx, fx = "#1d0a52", "#3b3b44"
         gv = ("#9568ff", "#5a2cc4", "#3a1590", "#6d3fe0")
         gk = ("#5a5a64", "#16161a", "#050506", "#3a3a44")
+    if thick:
+        bx = "#0e0430"
+        gv = ("#7a4ae0", "#4a1fb0", "#260c6c", "#4b25a8") if mode == "dark" else ("#7c4ae0", "#3f17a0", "#1f0a5c", "#3c1d94")
+        gk = ("#24242c", "#08080b", "#000000", "#101015")
+        fx = "#4a4670" if mode == "dark" else "#121217"
 
     def grad(id_, c):
         return (f'<linearGradient id="{u}{id_}" x1="0" y1="0" x2="1" y2="1">'
                 f'<stop offset="0" stop-color="{c[0]}"/><stop offset=".38" stop-color="{c[1]}"/>'
                 f'<stop offset=".72" stop-color="{c[2]}"/><stop offset="1" stop-color="{c[3]}"/></linearGradient>')
 
-    def ext(pid, col):
-        return "".join(f'<use href="#{u}{pid}" x="{i*step:.1f}" y="{i*step:.1f}" fill="{col}"/>' for i in range(n, 0, -1))
+    def sk(col):
+        return f' stroke="{col}" stroke-width="{sw}" stroke-linejoin="round"' if thick else ""
 
-    rim = ' stroke="#cdbfff" stroke-opacity=".7" stroke-width="3.5" stroke-linejoin="round"' if mode == "dark" else ""
-    h = fs * 1.3
+    def ext(pid, col):
+        return "".join(f'<use href="#{u}{pid}" x="{i*step:.1f}" y="{i*step:.1f}" fill="{col}"{sk(col)}/>' for i in range(n, 0, -1))
+
+    if mode == "dark":
+        rim = (f'<use href="#{u}k" fill="#cdbfff" fill-opacity=".7" stroke="#cdbfff" stroke-opacity=".7" stroke-width="{sw+7 if thick else 3.5}" stroke-linejoin="round"/>')
+    else:
+        rim = ""
+    h = fs * 1.3 * ((H + pad) / (H + 56))
     w = h * (W + pad) / (H + pad)
-    return (f'<div class="mono {mode}" style="font-size:{fs}px"><svg width="{w:.1f}" height="{h:.1f}" viewBox="0 0 {W+pad} {H+pad}" overflow="visible">'
+    return (f'<div class="mono {mode}" style="font-size:{fs}px"><svg width="{w:.1f}" height="{h:.1f}" viewBox="{-(pad-56)/2:.0f} {-(pad-56)/2:.0f} {W+pad} {H+pad}" overflow="visible">'
             f'<defs><path id="{u}v" d="{_MP["violet"]}"/><path id="{u}k" d="{_MP["black"]}"/>{grad("gv", gv)}{grad("gk", gk)}</defs>'
-            f'{ext("v", bx)}<use href="#{u}v" fill="url(#{u}gv)"/>'
-            f'{ext("k", fx)}<use href="#{u}k" fill="url(#{u}gk)"{rim}/></svg></div>')
+            f'{ext("v", bx)}<use href="#{u}v" fill="url(#{u}gv)"{sk(f"url(#{u}gv)")}/>'
+            f'{ext("k", fx)}{rim}<use href="#{u}k" fill="url(#{u}gk)"{sk(f"url(#{u}gk)")}/></svg></div>')
 
 
 def wordmark(sz, mode="light", sarl=True, tag=True):
@@ -316,6 +329,69 @@ rec = f'''<div class="layer" style="background:#fff"></div><div class="abs" styl
 ver = f'''<div class="layer big"></div><div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{logo(150,"dark",6,wm=34)}</div>
 <div class="abs" style="right:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(220,"Scannez · Notre site","dark")}</div>'''
 models[10] = ("QR en vedette", page(rec, css), page(ver, css))
+
+
+# ───────── Trompe-l'œil 3D (pistes 11 à 13) ─────────
+def hexpts(cx, cy, w, h, k):
+    pts = [(cx - w/2 + k, cy - h/2), (cx + w/2 - k, cy - h/2), (cx + w/2, cy), (cx + w/2 - k, cy + h/2), (cx - w/2 + k, cy + h/2), (cx - w/2, cy)]
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+
+# 11 · Fenêtre : le monogramme sort du cadre marbre et jette son ombre sur la carte
+CH = "polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)"
+css = f"""
+.paper{{background:linear-gradient(135deg,#ffffff,#ece8f6)}}
+.win-out{{position:absolute;left:-10px;top:50px;width:520px;height:450px;background:linear-gradient(135deg,#9568ff,#4b1fb0 45%,#1d0a52);clip-path:{CH};}}
+.win-wrap{{position:absolute;inset:0;filter:drop-shadow(0 10px 14px rgba(30,16,70,.35))}}
+.win-in{{position:absolute;left:-10px;top:64px;width:506px;height:422px;background:url({MARBLE['b']}) center/cover;clip-path:{CH}}}
+.win-sh{{position:absolute;left:-10px;top:64px;width:506px;height:422px;clip-path:{CH};
+  background:linear-gradient(180deg,rgba(0,0,0,.75),transparent 28%),linear-gradient(90deg,rgba(0,0,0,.45),transparent 18%),linear-gradient(0deg,rgba(255,255,255,.10),transparent 12%)}}
+.pop{{position:absolute;left:262px;top:64px;filter:drop-shadow(26px 34px 24px rgba(10,5,30,.55))}}
+"""
+rec = (f'<div class="layer paper"></div><div class="win-wrap"><div class="win-out"></div></div><div class="win-in"></div><div class="win-sh"></div>'
+       f'<div class="pop">{mono(232,"dark",thick=True)}</div>'
+       f'<div class="abs" style="right:40px;bottom:34px">{wordmark(40,"light")}</div>')
+models[11] = ("Trompe-l’œil · Fenêtre", page(rec, css), models[1][2])
+
+# 12 · Lettres debout en perspective sur un sol réfléchissant
+css = f"""
+.mb{{background:url({MARBLE['b']}) center/cover}}
+.dark-veil{{position:absolute;inset:0;background:radial-gradient(ellipse at 62% 38%,rgba(75,31,176,.45),rgba(5,3,12,.92) 70%)}}
+.floor{{position:absolute;left:0;right:0;bottom:0;height:175px;background:linear-gradient(180deg,rgba(60,30,140,0),rgba(60,30,140,.55) 40%,rgba(14,8,34,.95));border-top:1px solid rgba(190,170,255,.35)}}
+.stage{{position:absolute;left:440px;top:52px;perspective:1100px}}
+.lean{{position:relative;transform:rotateY(-24deg) rotateX(4deg);transform-origin:50% 100%;transform-style:preserve-3d}}
+.reflect{{position:absolute;left:0;top:100%;transform:scaleY(-1);opacity:.22;-webkit-mask-image:linear-gradient(0deg,rgba(0,0,0,.9),transparent 55%);mask-image:linear-gradient(0deg,rgba(0,0,0,.9),transparent 55%)}}
+.gshadow{{position:absolute;left:430px;top:372px;width:380px;height:60px;background:radial-gradient(ellipse,rgba(0,0,0,.7),transparent 70%);transform:skewX(-30deg)}}
+"""
+wm12 = wordmark(40, "dark").replace("align-items:center", "align-items:flex-start").replace("text-align:center", "text-align:left")
+rec = (f'<div class="layer mb"></div><div class="dark-veil"></div><div class="floor"></div><div class="gshadow"></div>'
+       f'<div class="stage"><div class="lean">{mono(240,"dark",thick=True)}<div class="reflect">{mono(240,"dark",thick=True)}</div></div></div>'
+       f'<div class="abs" style="left:52px;top:0;bottom:0;display:flex;align-items:center">{wm12}</div>')
+models[12] = ("Trompe-l’œil · Lettres debout", page(rec, css), models[2][2])
+
+# 13 · Tunnel de chevrons : le monogramme flotte devant la profondeur
+rings = ""
+N = 9
+for i in range(N):
+    sc = 1 - i * 0.105
+    w, h = 1040 * sc, 700 * sc
+    cx, cy = 425, 275 + i * 7
+    t = i / (N - 1)
+    r = int(8 + (92 - 8) * t**1.6)
+    g = int(5 + (44 - 5) * t**1.6)
+    b = int(18 + (196 - 18) * t**1.4)
+    rings += (f'<polygon points="{hexpts(cx, cy, w, h, 120*sc)}" fill="rgb({r},{g},{b})" stroke="#9a72ff" '
+              f'stroke-opacity="{0.25+0.55*t:.2f}" stroke-width="{2.5-1.5*t:.1f}"/>')
+tunnel = f'<svg viewBox="0 0 850 550" width="850" height="550" style="position:absolute;inset:0">{rings}</svg>'
+css = """
+.fl{position:absolute;top:70px;filter:drop-shadow(0 44px 30px rgba(0,0,0,.6))}
+.bar{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,rgba(7,5,13,0),rgba(7,5,13,.92) 55%)}
+"""
+rec = (f'<div class="layer" style="background:#07050d"></div>{tunnel}'
+       f'<div class="fl" style="left:245px">{mono(255,"dark",thick=True)}</div><div class="bar"></div>'
+       f'<div class="abs" style="left:0;right:0;bottom:30px;display:flex;justify-content:center">{wordmark(36,"dark",sarl=False,tag=True)}</div>')
+models[13] = ("Trompe-l’œil · Tunnel", page(rec, css), models[7][2])
+
 
 meta = []
 for n, (title, r, v) in models.items():
