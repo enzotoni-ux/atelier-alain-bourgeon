@@ -402,6 +402,54 @@ rec = (f'<div class="layer" style="background:#07050d"></div>{tunnel}'
 models[13] = ("Trompe-l’œil · Tunnel", page(rec, css), models[7][2])
 
 
+
+# ───────── Pistes épurées (14 à 16) : pas de marbre, matière et filets fins ─────────
+def ver_clean(bg, mode="light", deco=""):
+    qrmode = "dark" if mode == "dark" else "light"
+    cm = "dark" if mode == "dark" else "light"
+    return (f'{bg}{deco}'
+            f'<div class="abs" style="left:70px;top:0;bottom:0;display:flex;align-items:center">{contacts(19.5, cm)}</div>'
+            f'<div class="abs" style="right:62px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170, mode=qrmode)}</div>')
+
+
+FIL = lambda col, op=1: f'<div class="abs" style="inset:24px;border:1px solid {col};opacity:{op}"></div><div class="abs" style="inset:31px;border:.5px solid {col};opacity:{op*0.55}"></div>'
+LINES = lambda corner: (
+    f'<div class="abs" style="{corner};width:250px;height:250px;background:repeating-linear-gradient(115deg,transparent 0 13px,{V} 13px 14px);'
+    + ('clip-path:polygon(40% 0,100% 0,100% 75%);' if 'right' in corner else 'clip-path:polygon(0 25%,60% 100%,0 100%);') + 'opacity:.75"></div>')
+
+# 14 · Blanc, filigrane DD ton sur ton, filets, un seul coin de lignes fines
+bg = '<div class="layer" style="background:#fff"></div>'
+ghost = f'<div class="abs" style="right:-120px;top:-90px;opacity:.038;filter:grayscale(.5)">{mono(640,"light")}</div>'
+rec = (bg + ghost + FIL(V, .9) + LINES("right:24px;top:24px").replace("right:24px;top:24px", "right:24px;top:24px")
+       + f'<div class="layer" style="display:flex;align-items:center;justify-content:center;padding-right:0">{logo(220,"light",6,wm=46)}</div>')
+models[14] = ("Épuré · Blanc et filigrane", page(rec), page(ver_clean(bg, "light", FIL(V, .9) + LINES("left:24px;bottom:24px"))))
+
+# 15 · Noir profond uni, filets violets, filigrane très discret
+bg = '<div class="layer" style="background:linear-gradient(160deg,#14111d,#09080e)"></div>'
+ghost = f'<div class="abs" style="left:-150px;bottom:-190px;opacity:.07">{mono(640,"dark")}</div>'
+fil = FIL("#a98aff", .75)
+rec = (bg + ghost + fil + f'<div class="layer" style="display:flex;align-items:center;justify-content:center">{logo(220,"dark",6,wm=46)}</div>')
+models[15] = ("Épuré · Noir uni", page(rec), page(ver_clean(bg, "dark", fil)))
+
+# 16 · Blanc lin (grain) et chevrons fins comme la bannière
+LIN = ("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='a'><feTurbulence type='fractalNoise' baseFrequency='0.015 0.9' numOctaves='2' seed='4'/>"
+       "<feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.55 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(#a)'/></svg>")
+LIN2 = LIN.replace("0.015 0.9", "0.9 0.015").replace("seed='4'", "seed='9'")
+import urllib.parse as _u
+def _uri(svg): return "url(\"data:image/svg+xml;utf8," + _u.quote(svg) + "\")"
+lin = (f'<div class="layer" style="background:#fbfafd"></div><div class="layer" style="background-image:{_uri(LIN)};opacity:.22"></div>'
+       f'<div class="layer" style="background-image:{_uri(LIN2)};opacity:.16"></div>')
+chev = "".join(f'<polyline points="{i*17:.0f},-10 {i*17+112:.0f},275 {i*17:.0f},560" fill="none" stroke="{V}" stroke-width="1.1" stroke-opacity="{0.85-i*0.11:.2f}"/>' for i in range(7))
+chev_svg = f'<svg class="abs" style="left:0;top:0" width="260" height="550" viewBox="0 0 260 550">{chev}</svg>'
+rec = (lin + chev_svg + f'<div class="abs" style="left:0;right:0;bottom:0;height:6px;background:{V}"></div>'
+       f'<div class="layer" style="display:flex;align-items:center;justify-content:center;padding-left:90px">{logo(220,"light",6,wm=46)}</div>')
+chev_v = "".join(f'<polyline points="{i*15:.0f},-10 {i*15+84:.0f},275 {i*15:.0f},560" fill="none" stroke="{V}" stroke-width="1" stroke-opacity="{0.8-i*0.17:.2f}"/>' for i in range(4))
+chev_vs = f'<svg class="abs" style="left:0;top:0" width="160" height="550" viewBox="0 0 160 550">{chev_v}</svg>'
+ver = ver_clean(lin, "light", chev_vs + f'<div class="abs" style="left:0;right:0;bottom:0;height:6px;background:{V}"></div>')
+ver = ver.replace('style="left:70px;top:0;bottom:0;display:flex;align-items:center"', 'style="left:190px;top:0;bottom:0;display:flex;align-items:center"')
+models[16] = ("Épuré · Lin et chevrons", page(rec), page(ver))
+
+
 meta = []
 for n, (title, r, v) in models.items():
     for side, html in (("recto", r), ("verso", v)):
