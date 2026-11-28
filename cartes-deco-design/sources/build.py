@@ -6,8 +6,8 @@ import json, os, segno
 
 # ───────────── À REMPLACER ─────────────
 CONFIG = {
-    "nom": "Abdel Malek",
-    "fonction": "Dirigeant",
+    "nom": "Abdelwahab Abdelmalek",
+    "fonction": "Gérant",
     "adresse1": "2 Rue du Grand Verger",
     "adresse2": "35740 Pacé",
     "tel": "06 14 89 65 68",
@@ -94,7 +94,7 @@ def logo(fs, mode="light", gap=0, wm=None):
 
 
 def contacts(sz=19, mode="light", names=True):
-    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"] + f'<em class="wa">{brand(ICONS["wa"])}</em>'), (I_MAIL, C["mail"])]
+    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"]), (brand(ICONS["wa"]), 'WhatsApp <small>· même numéro</small>'), (I_MAIL, C["mail"])]
     h = ""
     if names:
         h += f'<div class="who"><b>{C["nom"]}</b><span>{C["fonction"]}</span></div>'
@@ -150,6 +150,7 @@ html,body{background:#888}
 .ct .row{display:flex;align-items:center;gap:.8em;font-weight:600;font-size:1.16em}
 .ct .row i{display:grid;place-items:center;flex:none;width:1.9em;height:1.9em;border-radius:50%}
 .ct .row i svg{width:1.05em;height:1.05em}
+.ct .row small{font-size:.82em;font-weight:600;opacity:.75;letter-spacing:.02em}
 .ct.light{color:#14141a}.ct.light .who b{color:#14141a}.ct.light .who span{color:#4b1fb0}.ct.light .row i{background:#4b1fb0;color:#fff}
 .ct.dark{color:#f2f0fa}.ct.dark .who span{color:#a98aff}.ct.dark .row i{background:#a98aff;color:#17093f}
 .ct.violet{color:#fff}.ct.violet .who span{color:#d9ccff}.ct.violet .row i{background:#fff;color:#4b1fb0}
@@ -169,6 +170,8 @@ html,body{background:#888}
 .plate{background:#fff;border-radius:14px;padding:14px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .cap{text-shadow:0 1px 6px rgba(0,0,0,.6);font-size:.74em;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;font-weight:700;text-align:center}
 .abs{position:absolute}
+.acc{margin-top:12px;font-style:italic;font-weight:700;font-size:21px;line-height:1.12;text-align:center;text-wrap:balance;padding:7px 8px 3px;border-radius:9px 9px 0 0;text-shadow:none}
+.acc+.cap{margin-top:0;padding:2px 8px 7px;border-radius:0 0 9px 9px;font-size:.8em;text-shadow:none}
 """
 
 MARBLE = {"b": "../marble_black.jpg", "w": "../marble_white.jpg", "v": "../marble_violet.jpg"}
@@ -179,9 +182,17 @@ def page(body, css="", portrait=False):
     return f'<!doctype html><html><head><meta charset="utf-8"><style>{BASE_CSS}{css}</style></head><body><div class="{cls}" id="card">{body}</div></body></html>'
 
 
-def qrblock(size=170, caption="Scannez · Notre site", mode="light"):
+ACCROCHE = "L’art de transformer, la maîtrise du détail."
+
+
+def qrblock(size=170, caption=None, mode="light"):
     col = {"light": "#14141a", "dark": "#fff"}[mode]
-    return f'<div class="plate" style="width:{size+28}px;height:{size+28}px">{qr(V, None, size)}</div><div class="cap" style="color:{col};margin-top:10px;width:{size+28}px">{caption}</div>'
+    sub = {"light": V, "dark": "#d9ccff"}[mode]
+    w = size + 28
+    pill = {"light": "rgba(255,255,255,.82)", "dark": "rgba(12,8,24,.62)"}[mode]
+    return (f'<div class="plate" style="width:{w}px;height:{w}px">{qr(V, None, size)}</div>'
+            f'<div class="acc" style="color:{col};width:{w}px;background:{pill}">{ACCROCHE}</div>'
+            f'<div class="cap" style="color:{sub};width:{w}px;background:{pill}">Nos réalisations</div>')
 
 
 models = {}
@@ -276,7 +287,7 @@ css = f"""
 rec = f'<div class="layer" style="background:#fff"></div><div class="topband"></div><div class="topline"></div><div class="abs" style="left:0;right:0;top:70px;display:flex;justify-content:center">{mono(185,"dark")}</div><div class="abs" style="left:0;right:0;top:480px;display:flex;justify-content:center">{wordmark(46,"light")}</div><div class="abs" style="left:0;right:0;bottom:0;height:10px;background:{V}"></div>'
 ver = f'''<div class="layer" style="background:#fff"></div><div class="topband" style="height:120px"></div>
 <div class="abs" style="left:60px;top:150px">{contacts(19.5)}</div>
-<div class="abs" style="left:60px;bottom:48px;display:flex;flex-direction:column;align-items:center">{qrblock(150)}</div>
+<div class="abs" style="left:60px;bottom:48px;display:flex;flex-direction:column;align-items:center">{qrblock(168)}</div>
 <div class="abs" style="right:60px;bottom:64px">{socials(42)}</div>'''
 models[8] = ("Portrait vertical", page(rec, css, True), page(ver, css, True))
 
