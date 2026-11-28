@@ -1,10 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:'Playfair Display';src:url('../fonts/PlayfairDisplay.ttf');font-weight:400 900}
 @font-face{font-family:'Cinzel';src:url('../fonts/Cinzel.ttf');font-weight:400 900}
-@font-face{font-family:'Inter';src:local('Inter')}
+@font-face{font-family:'Cormorant Garamond';src:url('../fonts/CormorantGaramond.ttf');font-weight:300 700}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#888}
-.card{position:relative;overflow:hidden;width:850px;height:550px;font-family:'Inter',sans-serif;color:#111}
+.card{position:relative;overflow:hidden;width:850px;height:550px;font-family:'Cormorant Garamond',serif;color:#111;font-weight:600}
 .card.portrait{width:550px;height:850px}
 .layer{position:absolute;inset:0}
 .logo{display:flex;flex-direction:column;align-items:center}
@@ -27,19 +27,19 @@ html,body{background:#888}
 .mono.dark .front .face{background-image:linear-gradient(115deg,#ffffff 0%,#dcdce8 40%,#a9a9bd 75%,#f0f0f8 100%)}
 /* wordmark */
 .wm{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1}
-.wm .sarl{display:flex;align-items:center;gap:.7em;font-size:.34em;letter-spacing:.35em;font-weight:500;margin:.2em 0 .5em}
+.wm .sarl{display:flex;align-items:center;gap:.7em;font-size:.38em;letter-spacing:.35em;font-weight:700;margin:.2em 0 .5em}
 .wm .sarl i{display:block;width:5.5em;height:1px}
-.wm .name{font-family:'Cinzel',serif;font-weight:600;letter-spacing:.09em;white-space:nowrap;font-size:1em}
-.wm .tag{font-size:.36em;letter-spacing:.3em;font-weight:500;margin-top:.9em;white-space:nowrap}
+.wm .name{font-family:'Cormorant Garamond',serif;font-weight:700;letter-spacing:.1em;white-space:nowrap;font-size:1.1em}
+.wm .tag{font-size:.4em;letter-spacing:.28em;font-weight:700;margin-top:.9em;white-space:nowrap}
 .wm.light{color:#101014}.wm.light .name span,.wm.light .tag{color:#4b1fb0}.wm.light .sarl i{background:#4b1fb0}
 .wm.violet{color:#fff}.wm.violet .name span{color:#e2d7ff}.wm.violet .tag{color:#d9ccff}.wm.violet .sarl i{background:#d9ccff}
 .wm.dark{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}.wm.dark .name span,.wm.dark .tag{color:#a98aff}.wm.dark .sarl i{background:#a98aff}
 /* contacts */
-.ct{display:flex;flex-direction:column;gap:.62em;line-height:1.25}
+.ct{display:flex;flex-direction:column;gap:.62em;line-height:1.25;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1}
 .ct .who{display:flex;flex-direction:column;margin-bottom:.35em}
-.ct .who b{font-family:'Cinzel',serif;font-size:1.35em;letter-spacing:.06em;font-weight:700}
+.ct .who b{font-family:'Cormorant Garamond',serif;font-size:1.5em;letter-spacing:.05em;font-weight:700}
 .ct .who span{font-size:.72em;letter-spacing:.22em;text-transform:uppercase;margin-top:.25em}
-.ct .row{display:flex;align-items:center;gap:.8em;font-weight:500}
+.ct .row{display:flex;align-items:center;gap:.8em;font-weight:600;font-size:1.16em}
 .ct .row i{display:grid;place-items:center;flex:none;width:1.9em;height:1.9em;border-radius:50%}
 .ct .row i svg{width:1.05em;height:1.05em}
 .ct.light{color:#14141a}.ct.light .who b{color:#14141a}.ct.light .who span{color:#4b1fb0}.ct.light .row i{background:#4b1fb0;color:#fff}
@@ -55,7 +55,7 @@ html,body{background:#888}
 /* qr */
 .qr svg{display:block;width:100%;height:100%}
 .plate{background:#fff;border-radius:14px;padding:14px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.cap{text-shadow:0 1px 6px rgba(0,0,0,.6);font-size:.62em;letter-spacing:.25em;text-transform:uppercase;font-weight:600;text-align:center}
+.cap{text-shadow:0 1px 6px rgba(0,0,0,.6);font-size:.74em;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;font-weight:700;text-align:center}
 .abs{position:absolute}
 
 .vg{background:linear-gradient(135deg,#6a3fe0 0%,#3b1a96 50%,#1c0a52 100%)}
