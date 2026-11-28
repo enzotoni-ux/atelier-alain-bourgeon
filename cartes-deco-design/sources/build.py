@@ -6,14 +6,14 @@ import json, os, segno
 
 # ───────────── À REMPLACER ─────────────
 CONFIG = {
-    "nom": "Prénom NOM",
-    "fonction": "Gérant",
-    "adresse1": "N° rue / avenue",
-    "adresse2": "Code postal Ville",
-    "tel": "06 00 00 00 00",
-    "mail": "contact@decodesign.fr",
-    "site_affiche": "www.decodesign.fr",
-    "site_url": "https://www.decodesign.fr",   # cible du QR code
+    "nom": "Abdel Malek",
+    "fonction": "Dirigeant",
+    "adresse1": "2 Rue du Grand Verger",
+    "adresse2": "35740 Pacé",
+    "tel": "06 14 89 65 68",
+    "mail": "deco.design35@yahoo.fr",
+    "site_affiche": "deco-design-rosy.vercel.app",
+    "site_url": "https://deco-design-rosy.vercel.app",   # cible du QR code
 }
 # ───────────────────────────────────────
 
@@ -43,15 +43,40 @@ I_MAIL = f'<svg viewBox="0 0 24 24" {ST}><rect x="3" y="5" width="18" height="14
 I_WEB = f'<svg viewBox="0 0 24 24" {ST}><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
 
 
+_MP = json.load(open(os.path.join(HERE, "mono_paths.json")))
+_mid = [0]
+
+
 def mono(fs, mode="light"):
-    n = 16
-    step = 0.0032
-    def ext(c):
-        return ",".join(f"{i*step:.4f}em {i*step:.4f}em 0 {c}" for i in range(1, n + 1))
-    return f'''<div class="mono {mode}" style="font-size:{fs}px">
-  <span class="d back"><span class="ext" style="text-shadow:{ext('var(--bx)')}">D</span><span class="face">D</span></span>
-  <span class="d front"><span class="ext" style="text-shadow:{ext('var(--fx)')}">D</span><span class="face">D</span></span>
-</div>'''
+    """Monogramme officiel du site (logo-3d-face.png, vectorisé) + extrusion 3D."""
+    _mid[0] += 1
+    u = f"m{_mid[0]}"
+    W, H = _MP["w"], _MP["h"]
+    pad = 56
+    n, step = 16, 3.2
+    if mode == "dark":
+        bx, fx = "#1d0a52", "#60607a"
+        gv = ("#b79bff", "#7c4ae6", "#5a2cc4", "#9a72ff")
+        gk = ("#ffffff", "#dcdce8", "#a9a9bd", "#f0f0f8")
+    else:
+        bx, fx = "#1d0a52", "#3b3b44"
+        gv = ("#9568ff", "#5a2cc4", "#3a1590", "#6d3fe0")
+        gk = ("#5a5a64", "#16161a", "#050506", "#3a3a44")
+
+    def grad(id_, c):
+        return (f'<linearGradient id="{u}{id_}" x1="0" y1="0" x2="1" y2="1">'
+                f'<stop offset="0" stop-color="{c[0]}"/><stop offset=".38" stop-color="{c[1]}"/>'
+                f'<stop offset=".72" stop-color="{c[2]}"/><stop offset="1" stop-color="{c[3]}"/></linearGradient>')
+
+    def ext(pid, col):
+        return "".join(f'<use href="#{u}{pid}" x="{i*step:.1f}" y="{i*step:.1f}" fill="{col}"/>' for i in range(n, 0, -1))
+
+    h = fs * 1.3
+    w = h * (W + pad) / (H + pad)
+    return (f'<div class="mono {mode}" style="font-size:{fs}px"><svg width="{w:.1f}" height="{h:.1f}" viewBox="0 0 {W+pad} {H+pad}" overflow="visible">'
+            f'<defs><path id="{u}v" d="{_MP["violet"]}"/><path id="{u}k" d="{_MP["black"]}"/>{grad("gv", gv)}{grad("gk", gk)}</defs>'
+            f'{ext("v", bx)}<use href="#{u}v" fill="url(#{u}gv)"/>'
+            f'{ext("k", fx)}<use href="#{u}k" fill="url(#{u}gk)"/></svg></div>')
 
 
 def wordmark(sz, mode="light", sarl=True, tag=True):
@@ -64,7 +89,7 @@ def wordmark(sz, mode="light", sarl=True, tag=True):
 
 def logo(fs, mode="light", gap=0, wm=None):
     wm = wm or fs * 0.2
-    return f'<div class="logo" style="gap:{gap}px">{mono(fs, mode)}{wordmark(wm, mode)}</div>'
+    return f'<div class="logo" style="gap:{gap+16}px">{mono(fs, mode)}{wordmark(wm, mode)}</div>'
 
 
 def contacts(sz=19, mode="light", names=True):
@@ -92,8 +117,7 @@ html,body{background:#888}
 .layer{position:absolute;inset:0}
 .logo{display:flex;flex-direction:column;align-items:center}
 /* 3D monogram */
-.mono{position:relative;width:1.42em;height:1.3em;font-family:'Playfair Display',serif;line-height:1;
-  filter:drop-shadow(.03em .05em .04em rgba(0,0,0,.35))}
+.mono{position:relative;line-height:0;filter:drop-shadow(.03em .05em .04em rgba(0,0,0,.35))}.mono svg{display:block}
 .mono .d{position:absolute;display:block;line-height:1;font-weight:400;white-space:nowrap}
 .mono .back{left:0;top:0}
 .mono .front{left:.40em;top:.12em}
@@ -247,8 +271,8 @@ css = f"""
 """
 rec = f'<div class="layer" style="background:#fff"></div><div class="topband"></div><div class="topline"></div><div class="abs" style="left:0;right:0;top:70px;display:flex;justify-content:center">{mono(185,"dark")}</div><div class="abs" style="left:0;right:0;top:480px;display:flex;justify-content:center">{wordmark(46,"light")}</div><div class="abs" style="left:0;right:0;bottom:0;height:10px;background:{V}"></div>'
 ver = f'''<div class="layer" style="background:#fff"></div><div class="topband" style="height:120px"></div>
-<div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19.5)}</div>
-<div class="abs" style="left:60px;bottom:60px;display:flex;flex-direction:column;align-items:center">{qrblock(170)}</div>
+<div class="abs" style="left:60px;top:150px">{contacts(19.5)}</div>
+<div class="abs" style="left:60px;bottom:48px;display:flex;flex-direction:column;align-items:center">{qrblock(150)}</div>
 <div class="abs" style="right:60px;bottom:64px">{socials(42)}</div>'''
 models[8] = ("Portrait vertical", page(rec, css, True), page(ver, css, True))
 
