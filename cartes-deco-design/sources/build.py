@@ -93,7 +93,7 @@ def logo(fs, mode="light", gap=0, wm=None):
 
 
 def contacts(sz=19, mode="light", names=True):
-    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"]), (I_MAIL, C["mail"]), (I_WEB, C["site_affiche"])]
+    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"]), (I_MAIL, C["mail"])]
     h = ""
     if names:
         h += f'<div class="who"><b>{C["nom"]}</b><span>{C["fonction"]}</span></div>'
