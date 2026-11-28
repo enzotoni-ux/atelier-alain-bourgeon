@@ -55,9 +55,9 @@ def mono(fs, mode="light"):
     pad = 56
     n, step = 16, 3.2
     if mode == "dark":
-        bx, fx = "#1d0a52", "#60607a"
+        bx, fx = "#1d0a52", "#6e6a92"
         gv = ("#b79bff", "#7c4ae6", "#5a2cc4", "#9a72ff")
-        gk = ("#ffffff", "#dcdce8", "#a9a9bd", "#f0f0f8")
+        gk = ("#4a4a56", "#17171d", "#050507", "#2c2c36")
     else:
         bx, fx = "#1d0a52", "#3b3b44"
         gv = ("#9568ff", "#5a2cc4", "#3a1590", "#6d3fe0")
@@ -71,12 +71,13 @@ def mono(fs, mode="light"):
     def ext(pid, col):
         return "".join(f'<use href="#{u}{pid}" x="{i*step:.1f}" y="{i*step:.1f}" fill="{col}"/>' for i in range(n, 0, -1))
 
+    rim = ' stroke="#cdbfff" stroke-opacity=".7" stroke-width="3.5" stroke-linejoin="round"' if mode == "dark" else ""
     h = fs * 1.3
     w = h * (W + pad) / (H + pad)
     return (f'<div class="mono {mode}" style="font-size:{fs}px"><svg width="{w:.1f}" height="{h:.1f}" viewBox="0 0 {W+pad} {H+pad}" overflow="visible">'
             f'<defs><path id="{u}v" d="{_MP["violet"]}"/><path id="{u}k" d="{_MP["black"]}"/>{grad("gv", gv)}{grad("gk", gk)}</defs>'
             f'{ext("v", bx)}<use href="#{u}v" fill="url(#{u}gv)"/>'
-            f'{ext("k", fx)}<use href="#{u}k" fill="url(#{u}gk)"/></svg></div>')
+            f'{ext("k", fx)}<use href="#{u}k" fill="url(#{u}gk)"{rim}/></svg></div>')
 
 
 def wordmark(sz, mode="light", sarl=True, tag=True):
