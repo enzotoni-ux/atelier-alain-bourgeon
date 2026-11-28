@@ -94,7 +94,7 @@ def logo(fs, mode="light", gap=0, wm=None):
 
 
 def contacts(sz=19, mode="light", names=True):
-    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"]), (brand(ICONS["wa"]), 'WhatsApp <small>· même numéro</small>'), (I_MAIL, C["mail"])]
+    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"]), (I_MAIL, C["mail"])]
     h = ""
     if names:
         h += f'<div class="who"><b>{C["nom"]}</b><span>{C["fonction"]}</span></div>'
@@ -171,7 +171,10 @@ html,body{background:#888}
 .cap{text-shadow:0 1px 6px rgba(0,0,0,.6);font-size:.74em;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;font-weight:700;text-align:center}
 .abs{position:absolute}
 .acc{margin-top:12px;font-style:italic;font-weight:700;font-size:21px;line-height:1.12;text-align:center;text-wrap:balance;padding:7px 8px 3px;border-radius:9px 9px 0 0;text-shadow:none}
-.acc+.cap{margin-top:0;padding:2px 8px 7px;border-radius:0 0 9px 9px;font-size:.8em;text-shadow:none}
+.acc{border-radius:9px;padding:7px 8px 5px}
+.wab{margin-top:12px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+.wab svg{width:56%;height:56%;display:block}
+.wab.light{background:#4b1fb0;color:#fff}.wab.dark{background:#a98aff;color:#17093f}
 """
 
 MARBLE = {"b": "../marble_black.jpg", "w": "../marble_white.jpg", "v": "../marble_violet.jpg"}
@@ -192,7 +195,7 @@ def qrblock(size=170, caption=None, mode="light"):
     pill = {"light": "rgba(255,255,255,.82)", "dark": "rgba(12,8,24,.62)"}[mode]
     return (f'<div class="plate" style="width:{w}px;height:{w}px">{qr(V, None, size)}</div>'
             f'<div class="acc" style="color:{col};width:{w}px;background:{pill}">{ACCROCHE}</div>'
-            f'<div class="cap" style="color:{sub};width:{w}px;background:{pill}">Nos réalisations</div>')
+            f'<div class="wab {mode}">{brand(ICONS["wa"])}</div>')
 
 
 models = {}
