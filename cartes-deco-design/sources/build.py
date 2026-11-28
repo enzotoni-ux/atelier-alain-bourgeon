@@ -47,7 +47,7 @@ _MP = json.load(open(os.path.join(HERE, "mono_paths.json")))
 _mid = [0]
 
 
-def mono(fs, mode="light", thick=False):
+def mono_vector(fs, mode="light", thick=False):
     """Monogramme officiel du site (logo-3d-face.png, vectorisé) + extrusion 3D.
     thick=True : lettres épaissies (contour), extrusion plus profonde, tons plus foncés."""
     _mid[0] += 1
@@ -93,6 +93,14 @@ def mono(fs, mode="light", thick=False):
             f'{ext("k", fx)}{rim}<use href="#{u}k" fill="url(#{u}gk)"{sk(f"url(#{u}gk)")}/></svg></div>')
 
 
+def mono(fs, mode="light", thick=False):
+    """Logo 3D officiel (capture de la fiche Google, détouré : extract_logo.py)."""
+    h = fs * 1.3 * (1.13 if thick else 1.0)
+    w = h * 760 / 745
+    return (f'<div class="mono {mode}" style="font-size:{fs}px;width:{w:.1f}px;height:{h:.1f}px">'
+            f'<img src="../logo3d.png" alt="" style="width:100%;height:100%;display:block"></div>')
+
+
 def wordmark(sz, mode="light", sarl=True, tag=True):
     return f'''<div class="wm {mode}" style="font-size:{sz}px">
   {'<div class="sarl"><i></i><span>SARL</span><i></i></div>' if sarl else ''}
@@ -103,7 +111,7 @@ def wordmark(sz, mode="light", sarl=True, tag=True):
 
 def logo(fs, mode="light", gap=0, wm=None):
     wm = wm or fs * 0.2
-    return f'<div class="logo" style="gap:{gap+16}px">{mono(fs, mode)}{wordmark(wm, mode)}</div>'
+    return f'<div class="logo" style="gap:{gap+28}px">{mono(fs, mode)}{wordmark(wm, mode)}</div>'
 
 
 def contacts(sz=19, mode="light", names=True):
@@ -131,6 +139,7 @@ html,body{background:#888}
 .logo{display:flex;flex-direction:column;align-items:center}
 /* 3D monogram */
 .mono{position:relative;line-height:0;filter:drop-shadow(.03em .05em .04em rgba(0,0,0,.35))}.mono svg{display:block}
+.mono.dark img{filter:drop-shadow(0 0 1.1px #d9ceff) drop-shadow(0 0 1.1px #d9ceff) drop-shadow(0 0 .6px #ffffff)}
 .mono .d{position:absolute;display:block;line-height:1;font-weight:400;white-space:nowrap}
 .mono .back{left:0;top:0}
 .mono .front{left:.40em;top:.12em}
