@@ -94,7 +94,7 @@ def logo(fs, mode="light", gap=0, wm=None):
 
 
 def contacts(sz=19, mode="light", names=True):
-    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"]), (I_MAIL, C["mail"])]
+    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"] + f'<em class="wa">{brand(ICONS["wa"])}</em>'), (I_MAIL, C["mail"])]
     h = ""
     if names:
         h += f'<div class="who"><b>{C["nom"]}</b><span>{C["fonction"]}</span></div>'
@@ -103,8 +103,7 @@ def contacts(sz=19, mode="light", names=True):
 
 
 def socials(sz=34, mode="light"):
-    s = "".join(f'<i>{brand(ICONS[k])}</i>' for k in ("wa", "li", "ig"))
-    return f'<div class="soc {mode}" style="--s:{sz}px">{s}</div>'
+    return ""
 
 
 BASE_CSS = """
@@ -154,6 +153,10 @@ html,body{background:#888}
 .ct.light{color:#14141a}.ct.light .who b{color:#14141a}.ct.light .who span{color:#4b1fb0}.ct.light .row i{background:#4b1fb0;color:#fff}
 .ct.dark{color:#f2f0fa}.ct.dark .who span{color:#a98aff}.ct.dark .row i{background:#a98aff;color:#17093f}
 .ct.violet{color:#fff}.ct.violet .who span{color:#d9ccff}.ct.violet .row i{background:#fff;color:#4b1fb0}
+/* whatsapp à côté du numéro */
+.ct .wa{display:inline-block;width:1.05em;height:1.05em;margin-left:.55em;vertical-align:-.12em}
+.ct .wa svg{display:block;width:100%;height:100%}
+.ct.light .wa{color:#4b1fb0}.ct.dark .wa{color:#a98aff}.ct.violet .wa{color:#fff}
 /* socials */
 .soc{display:flex;gap:calc(var(--s)*.35)}
 .soc i{display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%}
@@ -193,7 +196,7 @@ css = f"""
 rec = f'<div class="layer" style="background:#fff"></div><div class="band"></div><div class="bandline"></div><div class="lines"></div><div class="bottom"></div><div class="layer" style="display:flex;align-items:center;justify-content:center;padding-left:90px">{logo(230,"light",8)}</div>'
 ver = f'''<div class="layer" style="background:#fff"></div><div class="band" style="width:90px"></div><div class="bandline" style="width:90px"></div><div class="bottom"></div>
 <div class="abs" style="left:130px;top:0;bottom:0;display:flex;align-items:center">{contacts(19)}</div>
-<div class="abs" style="right:50px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}<div style="margin-top:20px">{socials(40)}</div></div>'''
+<div class="abs" style="right:50px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}</div>'''
 models[1] = ("Classique blanc", page(rec, css), page(ver, css))
 
 # ── 02 Nuit marbre ────────────────────────────────────────────────────────
@@ -206,7 +209,7 @@ css = f"""
 rec = f'<div class="layer mb"></div><div class="glow"></div><div class="layer" style="background:radial-gradient(ellipse at 50% 62%,rgba(5,5,10,.9),rgba(5,5,10,.5) 55%,transparent 78%)"></div><div class="frame"></div><div class="layer" style="display:flex;align-items:center;justify-content:center">{logo(235,"dark",6)}</div>'
 ver = f'''<div class="layer mw"></div><div class="layer" style="background:linear-gradient(90deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.9) 58%,rgba(255,255,255,0) 82%)"></div><div class="abs" style="left:0;top:0;bottom:0;width:12px;background:{V}"></div>
 <div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19)}</div>
-<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}<div style="margin-top:20px">{socials(40)}</div></div>'''
+<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}</div>'''
 models[2] = ("Nuit marbre", page(rec, css), page(ver, css))
 
 # ── 03 Violet intense ────────────────────────────────────────────────────
@@ -218,7 +221,7 @@ css = f"""
 rec = f'<div class="layer vg"></div><div class="layer vm"></div><div class="sheen"></div><div class="layer" style="display:flex;align-items:center;justify-content:center"><div class="logo" style="gap:6px">{mono(235,"dark")}{wordmark(47,"violet")}</div></div>'
 ver = f'''<div class="layer" style="background:#fff"></div><div class="abs" style="left:0;right:0;top:0;height:14px;background:linear-gradient(90deg,#6a3fe0,#1c0a52)"></div>
 <div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19)}</div>
-<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}<div style="margin-top:20px">{socials(40)}</div></div>'''
+<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}</div>'''
 models[3] = ("Violet intense", page(rec, css), page(ver, css))
 
 # ── 04 Diagonale blanc / noir ────────────────────────────────────────────
@@ -230,7 +233,7 @@ css = f"""
 rec = f'<div class="layer" style="background:#fff"></div><div class="layer diag"></div><div class="layer dline"></div><div class="layer dline2"></div><div class="abs" style="left:50px;top:0;bottom:0;display:flex;align-items:center">{logo(210,"light",4,wm=42)}</div><div class="abs" style="right:36px;top:50%;transform:translateY(-50%)">{mono(125,"dark")}</div>'
 ver = f'''<div class="layer" style="background:url({MARBLE['b']}) center/cover"></div><div class="layer" style="background:#fff;clip-path:polygon(0 0,62% 0,42% 100%,0 100%)"></div><div class="layer" style="background:{V};clip-path:polygon(62% 0,63% 0,43% 100%,42% 100%)"></div>
 <div class="abs" style="left:50px;top:0;bottom:0;display:flex;align-items:center">{contacts(18.5)}</div>
-<div class="abs" style="right:48px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}<div style="margin-top:20px">{socials(40,"dark")}</div></div>'''
+<div class="abs" style="right:48px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}</div>'''
 models[4] = ("Diagonale", page(rec, css), page(ver, css))
 
 # ── 05 Monogramme géant ──────────────────────────────────────────────────
@@ -240,7 +243,7 @@ css = f"""
 rec = f'<div class="layer" style="background:#fff"></div><div class="giant">{mono(560,"light")}</div><div class="abs" style="left:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start">{mono(170,"light")}<div style="margin-top:20px;text-align:left"><div class="wm light" style="font-size:44px;align-items:flex-start;text-align:left"><div class="name"><b>DÉCO</b> <span>DESIGN</span></div><div class="tag" style="margin-top:10px">RÉNOVATION D’INTÉRIEUR</div></div></div></div><div class="abs" style="left:0;right:0;bottom:0;height:8px;background:{V}"></div>'
 ver = f'''<div class="layer" style="background:#0c0c10"></div><div class="abs" style="left:0;top:0;width:8px;bottom:0;background:#7c4ae6"></div>
 <div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19,"dark")}</div>
-<div class="abs" style="right:50px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}<div style="margin-top:20px">{socials(40,"dark")}</div></div>'''
+<div class="abs" style="right:50px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}</div>'''
 models[5] = ("Monogramme géant", page(rec, css), page(ver, css))
 
 # ── 06 Lignes fines ─────────────────────────────────────────────────────
@@ -262,7 +265,7 @@ css = """
 rec = f'<div class="layer" style="background:radial-gradient(ellipse at 50% 40%,#1b1230,#07070a 70%)"></div><div class="neon" style="top:40px"></div><div class="neon" style="bottom:40px"></div><div class="layer" style="display:flex;align-items:center;justify-content:center">{logo(225,"dark",6)}</div>'
 ver = f'''<div class="layer" style="background:radial-gradient(ellipse at 20% 20%,#1b1230,#07070a 70%)"></div><div class="neon" style="top:40px"></div><div class="neon" style="bottom:40px"></div>
 <div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(18.5,"dark")}</div>
-<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(160,mode="dark")}<div style="margin-top:20px">{socials(38,"dark")}</div></div>'''
+<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(160,mode="dark")}</div>'''
 models[7] = ("Noir néon violet", page(rec, css), page(ver, css))
 
 # ── 08 Portrait vertical ────────────────────────────────────────────────
@@ -285,7 +288,7 @@ css = f"""
 rec = f'<div class="layer mw"></div><div class="layer" style="background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.92),rgba(255,255,255,.5) 70%)"></div><div class="abs" style="left:0;right:0;bottom:0;height:12px;background:{V}"></div><div class="layer" style="display:flex;align-items:center;justify-content:center">{logo(235,"light",6)}</div>'
 ver = f'''<div class="layer vg"></div><div class="layer" style="background:url({MARBLE['v']}) center/cover;opacity:.35;mix-blend-mode:screen"></div>
 <div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19,"violet")}</div>
-<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}<div style="margin-top:20px">{socials(40,"violet")}</div></div>'''
+<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}</div>'''
 models[9] = ("Marbre blanc & violet", page(rec, css), page(ver, css))
 
 # ── 10 QR en vedette ────────────────────────────────────────────────────
