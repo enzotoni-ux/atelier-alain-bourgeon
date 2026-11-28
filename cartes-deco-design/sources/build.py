@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Génère 10 modèles de carte de visite (recto/verso) Déco Design.
+Modifier CONFIG puis relancer : python3 build.py && node render.js
+"""
+import json, os, segno
+
+# ───────────── À REMPLACER ─────────────
+CONFIG = {
+    "nom": "Prénom NOM",
+    "fonction": "Gérant",
+    "adresse1": "N° rue / avenue",
+    "adresse2": "Code postal Ville",
+    "tel": "06 00 00 00 00",
+    "mail": "contact@decodesign.fr",
+    "site_affiche": "www.decodesign.fr",
+    "site_url": "https://www.decodesign.fr",   # cible du QR code
+}
+# ───────────────────────────────────────
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "out")
+os.makedirs(OUT, exist_ok=True)
+ICONS = json.load(open(os.path.join(HERE, "icons.json")))
+C = CONFIG
+
+V = "#4b1fb0"
+
+
+def qr(dark=V, light=None, size=200):
+    q = segno.make(C["site_url"], error="h", micro=False)
+    svg = q.svg_inline(dark=dark, light=light, scale=1, border=0, omitsize=True)
+    return f'<div class="qr" style="width:{size}px;height:{size}px">{svg}</div>'
+
+
+def brand(path, color="currentColor"):
+    return f'<svg viewBox="0 0 24 24" fill="{color}"><path d="{path}"/></svg>'
+
+
+ST = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
+I_PIN = f'<svg viewBox="0 0 24 24" {ST}><path d="M12 21s-7-6.2-7-11.2A7 7 0 0 1 19 9.8C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/></svg>'
+I_TEL = f'<svg viewBox="0 0 24 24" {ST}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
+I_MAIL = f'<svg viewBox="0 0 24 24" {ST}><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
+I_WEB = f'<svg viewBox="0 0 24 24" {ST}><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+
+
+def mono(fs, mode="light"):
+    n = 16
+    step = 0.0032
+    def ext(c):
+        return ",".join(f"{i*step:.4f}em {i*step:.4f}em 0 {c}" for i in range(1, n + 1))
+    return f'''<div class="mono {mode}" style="font-size:{fs}px">
+  <span class="d back"><span class="ext" style="text-shadow:{ext('var(--bx)')}">D</span><span class="face">D</span></span>
+  <span class="d front"><span class="ext" style="text-shadow:{ext('var(--fx)')}">D</span><span class="face">D</span></span>
+</div>'''
+
+
+def wordmark(sz, mode="light", sarl=True, tag=True):
+    return f'''<div class="wm {mode}" style="font-size:{sz}px">
+  {'<div class="sarl"><i></i><span>SARL</span><i></i></div>' if sarl else ''}
+  <div class="name"><b>DÉCO</b> <span>DESIGN</span></div>
+  {'<div class="tag">RÉNOVATION D’INTÉRIEUR</div>' if tag else ''}
+</div>'''
+
+
+def logo(fs, mode="light", gap=0, wm=None):
+    wm = wm or fs * 0.2
+    return f'<div class="logo" style="gap:{gap}px">{mono(fs, mode)}{wordmark(wm, mode)}</div>'
+
+
+def contacts(sz=19, mode="light", names=True):
+    rows = [(I_PIN, f'{C["adresse1"]}<br>{C["adresse2"]}'), (I_TEL, C["tel"]), (I_MAIL, C["mail"]), (I_WEB, C["site_affiche"])]
+    h = ""
+    if names:
+        h += f'<div class="who"><b>{C["nom"]}</b><span>{C["fonction"]}</span></div>'
+    h += "".join(f'<div class="row"><i>{ic}</i><span>{tx}</span></div>' for ic, tx in rows)
+    return f'<div class="ct {mode}" style="font-size:{sz}px">{h}</div>'
+
+
+def socials(sz=34, mode="light"):
+    s = "".join(f'<i>{brand(ICONS[k])}</i>' for k in ("wa", "li", "ig"))
+    return f'<div class="soc {mode}" style="--s:{sz}px">{s}</div>'
+
+
+BASE_CSS = """
+@font-face{font-family:'Playfair Display';src:url('../fonts/PlayfairDisplay.ttf');font-weight:400 900}
+@font-face{font-family:'Cinzel';src:url('../fonts/Cinzel.ttf');font-weight:400 900}
+@font-face{font-family:'Inter';src:local('Inter')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888}
+.card{position:relative;overflow:hidden;width:850px;height:550px;font-family:'Inter',sans-serif;color:#111}
+.card.portrait{width:550px;height:850px}
+.layer{position:absolute;inset:0}
+.logo{display:flex;flex-direction:column;align-items:center}
+/* 3D monogram */
+.mono{position:relative;width:1.42em;height:1.3em;font-family:'Playfair Display',serif;line-height:1;
+  filter:drop-shadow(.03em .05em .04em rgba(0,0,0,.35))}
+.mono .d{position:absolute;display:block;line-height:1;font-weight:400;white-space:nowrap}
+.mono .back{left:0;top:0}
+.mono .front{left:.40em;top:.12em}
+.mono .ext{position:relative;display:block}
+.mono .face{position:absolute;left:0;top:0;display:block;color:transparent;-webkit-background-clip:text;background-clip:text}
+.mono.light{--bx:#1d0a52;--fx:#3b3b44}
+.mono.light .back .ext{color:#1d0a52}
+.mono.light .front .ext{color:#3b3b44}
+.mono.light .back .face{background-image:linear-gradient(115deg,#9568ff 0%,#5a2cc4 38%,#3a1590 70%,#6d3fe0 100%)}
+.mono.light .front .face{background-image:linear-gradient(115deg,#5a5a64 0%,#16161a 35%,#050506 70%,#3a3a44 100%)}
+.mono.dark{--bx:#1d0a52;--fx:#60607a}
+.mono.dark .back .ext{color:#1d0a52}
+.mono.dark .front .ext{color:#60607a}
+.mono.dark .back .face{background-image:linear-gradient(115deg,#b79bff 0%,#7c4ae6 40%,#5a2cc4 75%,#9a72ff 100%)}
+.mono.dark .front .face{background-image:linear-gradient(115deg,#ffffff 0%,#dcdce8 40%,#a9a9bd 75%,#f0f0f8 100%)}
+/* wordmark */
+.wm{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1}
+.wm .sarl{display:flex;align-items:center;gap:.7em;font-size:.34em;letter-spacing:.35em;font-weight:500;margin:.2em 0 .5em}
+.wm .sarl i{display:block;width:5.5em;height:1px}
+.wm .name{font-family:'Cinzel',serif;font-weight:600;letter-spacing:.09em;white-space:nowrap;font-size:1em}
+.wm .tag{font-size:.36em;letter-spacing:.3em;font-weight:500;margin-top:.9em;white-space:nowrap}
+.wm.light{color:#101014}.wm.light .name span,.wm.light .tag{color:#4b1fb0}.wm.light .sarl i{background:#4b1fb0}
+.wm.violet{color:#fff}.wm.violet .name span{color:#e2d7ff}.wm.violet .tag{color:#d9ccff}.wm.violet .sarl i{background:#d9ccff}
+.wm.dark{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}.wm.dark .name span,.wm.dark .tag{color:#a98aff}.wm.dark .sarl i{background:#a98aff}
+/* contacts */
+.ct{display:flex;flex-direction:column;gap:.62em;line-height:1.25}
+.ct .who{display:flex;flex-direction:column;margin-bottom:.35em}
+.ct .who b{font-family:'Cinzel',serif;font-size:1.35em;letter-spacing:.06em;font-weight:700}
+.ct .who span{font-size:.72em;letter-spacing:.22em;text-transform:uppercase;margin-top:.25em}
+.ct .row{display:flex;align-items:center;gap:.8em;font-weight:500}
+.ct .row i{display:grid;place-items:center;flex:none;width:1.9em;height:1.9em;border-radius:50%}
+.ct .row i svg{width:1.05em;height:1.05em}
+.ct.light{color:#14141a}.ct.light .who b{color:#14141a}.ct.light .who span{color:#4b1fb0}.ct.light .row i{background:#4b1fb0;color:#fff}
+.ct.dark{color:#f2f0fa}.ct.dark .who span{color:#a98aff}.ct.dark .row i{background:#a98aff;color:#17093f}
+.ct.violet{color:#fff}.ct.violet .who span{color:#d9ccff}.ct.violet .row i{background:#fff;color:#4b1fb0}
+/* socials */
+.soc{display:flex;gap:calc(var(--s)*.35)}
+.soc i{display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%}
+.soc i svg{width:56%;height:56%}
+.soc.light i{background:#4b1fb0;color:#fff}
+.soc.dark i{background:#a98aff;color:#17093f}
+.soc.violet i{background:#fff;color:#4b1fb0}
+/* qr */
+.qr svg{display:block;width:100%;height:100%}
+.plate{background:#fff;border-radius:14px;padding:14px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.cap{text-shadow:0 1px 6px rgba(0,0,0,.6);font-size:.62em;letter-spacing:.25em;text-transform:uppercase;font-weight:600;text-align:center}
+.abs{position:absolute}
+"""
+
+MARBLE = {"b": "../marble_black.jpg", "w": "../marble_white.jpg", "v": "../marble_violet.jpg"}
+
+
+def page(body, css="", portrait=False):
+    cls = "card portrait" if portrait else "card"
+    return f'<!doctype html><html><head><meta charset="utf-8"><style>{BASE_CSS}{css}</style></head><body><div class="{cls}" id="card">{body}</div></body></html>'
+
+
+def qrblock(size=170, caption="Scannez · Notre site", mode="light"):
+    col = {"light": "#14141a", "dark": "#fff"}[mode]
+    return f'<div class="plate" style="width:{size+28}px;height:{size+28}px">{qr(V, None, size)}</div><div class="cap" style="color:{col};margin-top:10px;width:{size+28}px">{caption}</div>'
+
+
+models = {}
+
+# ── 01 Classique blanc (reprend la bannière) ─────────────────────────────
+css = f"""
+.band{{position:absolute;left:0;top:0;bottom:0;width:150px;background:url({MARBLE['b']}) center/cover;clip-path:polygon(0 0,70% 0,100% 50%,70% 100%,0 100%)}}
+.bandline{{position:absolute;left:0;top:0;bottom:0;width:150px;background:{V};clip-path:polygon(0 0,70% 0,100% 50%,70% 100%,0 100%,0 97%,66% 97%,94% 50%,66% 3%,0 3%)}}
+.lines{{position:absolute;right:-20px;top:-10px;width:170px;height:200px;background:repeating-linear-gradient(115deg,transparent 0 14px,{V} 14px 16px);opacity:.85;clip-path:polygon(40% 0,100% 0,100% 100%)}}
+.bottom{{position:absolute;left:0;right:0;bottom:0;height:7px;background:{V}}}
+"""
+rec = f'<div class="layer" style="background:#fff"></div><div class="band"></div><div class="bandline"></div><div class="lines"></div><div class="bottom"></div><div class="layer" style="display:flex;align-items:center;justify-content:center;padding-left:90px">{logo(230,"light",8)}</div>'
+ver = f'''<div class="layer" style="background:#fff"></div><div class="band" style="width:90px"></div><div class="bandline" style="width:90px"></div><div class="bottom"></div>
+<div class="abs" style="left:130px;top:0;bottom:0;display:flex;align-items:center">{contacts(19)}</div>
+<div class="abs" style="right:50px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}<div style="margin-top:20px">{socials(40)}</div></div>'''
+models[1] = ("Classique blanc", page(rec, css), page(ver, css))
+
+# ── 02 Nuit marbre ────────────────────────────────────────────────────────
+css = f"""
+.mb{{background:url({MARBLE['b']}) center/cover}}
+.mw{{background:url({MARBLE['w']}) center/cover}}
+.glow{{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(110,60,230,.35),transparent 60%)}}
+.frame{{position:absolute;inset:22px;border:2px solid #7c4ae6;box-shadow:0 0 14px #7c4ae6aa, inset 0 0 14px #7c4ae655}}
+"""
+rec = f'<div class="layer mb"></div><div class="glow"></div><div class="layer" style="background:radial-gradient(ellipse at 50% 62%,rgba(5,5,10,.9),rgba(5,5,10,.5) 55%,transparent 78%)"></div><div class="frame"></div><div class="layer" style="display:flex;align-items:center;justify-content:center">{logo(235,"dark",6)}</div>'
+ver = f'''<div class="layer mw"></div><div class="layer" style="background:linear-gradient(90deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.9) 58%,rgba(255,255,255,0) 82%)"></div><div class="abs" style="left:0;top:0;bottom:0;width:12px;background:{V}"></div>
+<div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19)}</div>
+<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}<div style="margin-top:20px">{socials(40)}</div></div>'''
+models[2] = ("Nuit marbre", page(rec, css), page(ver, css))
+
+# ── 03 Violet intense ────────────────────────────────────────────────────
+css = f"""
+.vg{{background:linear-gradient(135deg,#6a3fe0 0%,#3b1a96 50%,#1c0a52 100%)}}
+.vm{{background:url({MARBLE['v']}) center/cover;opacity:.55;mix-blend-mode:screen}}
+.sheen{{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 40%)}}
+"""
+rec = f'<div class="layer vg"></div><div class="layer vm"></div><div class="sheen"></div><div class="layer" style="display:flex;align-items:center;justify-content:center"><div class="logo" style="gap:6px">{mono(235,"dark")}{wordmark(47,"violet")}</div></div>'
+ver = f'''<div class="layer" style="background:#fff"></div><div class="abs" style="left:0;right:0;top:0;height:14px;background:linear-gradient(90deg,#6a3fe0,#1c0a52)"></div>
+<div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19)}</div>
+<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170)}<div style="margin-top:20px">{socials(40)}</div></div>'''
+models[3] = ("Violet intense", page(rec, css), page(ver, css))
+
+# ── 04 Diagonale blanc / noir ────────────────────────────────────────────
+css = f"""
+.diag{{background:url({MARBLE['b']}) center/cover;clip-path:polygon(72% 0,100% 0,100% 100%,52% 100%)}}
+.dline{{background:{V};clip-path:polygon(71.2% 0,72% 0,52.8% 100%,52% 100%);}}
+.dline2{{background:{V};clip-path:polygon(73.5% 0,74% 0,54.5% 100%,54% 100%);opacity:.6}}
+"""
+rec = f'<div class="layer" style="background:#fff"></div><div class="layer diag"></div><div class="layer dline"></div><div class="layer dline2"></div><div class="abs" style="left:50px;top:0;bottom:0;display:flex;align-items:center">{logo(210,"light",4,wm=42)}</div><div class="abs" style="right:36px;top:50%;transform:translateY(-50%)">{mono(125,"dark")}</div>'
+ver = f'''<div class="layer" style="background:url({MARBLE['b']}) center/cover"></div><div class="layer" style="background:#fff;clip-path:polygon(0 0,62% 0,42% 100%,0 100%)"></div><div class="layer" style="background:{V};clip-path:polygon(62% 0,63% 0,43% 100%,42% 100%)"></div>
+<div class="abs" style="left:50px;top:0;bottom:0;display:flex;align-items:center">{contacts(18.5)}</div>
+<div class="abs" style="right:48px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}<div style="margin-top:20px">{socials(40,"dark")}</div></div>'''
+models[4] = ("Diagonale", page(rec, css), page(ver, css))
+
+# ── 05 Monogramme géant ──────────────────────────────────────────────────
+css = f"""
+.giant{{position:absolute;right:-90px;top:-70px;opacity:.12;transform:scale(1.0)}}
+"""
+rec = f'<div class="layer" style="background:#fff"></div><div class="giant">{mono(560,"light")}</div><div class="abs" style="left:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start">{mono(170,"light")}<div style="margin-top:20px;text-align:left"><div class="wm light" style="font-size:44px;align-items:flex-start;text-align:left"><div class="name"><b>DÉCO</b> <span>DESIGN</span></div><div class="tag" style="margin-top:10px">RÉNOVATION D’INTÉRIEUR</div></div></div></div><div class="abs" style="left:0;right:0;bottom:0;height:8px;background:{V}"></div>'
+ver = f'''<div class="layer" style="background:#0c0c10"></div><div class="abs" style="left:0;top:0;width:8px;bottom:0;background:#7c4ae6"></div>
+<div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19,"dark")}</div>
+<div class="abs" style="right:50px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}<div style="margin-top:20px">{socials(40,"dark")}</div></div>'''
+models[5] = ("Monogramme géant", page(rec, css), page(ver, css))
+
+# ── 06 Lignes fines ─────────────────────────────────────────────────────
+css = f"""
+.ln1{{position:absolute;right:0;top:0;width:260px;height:260px;background:repeating-linear-gradient(115deg,transparent 0 16px,{V} 16px 18px);clip-path:polygon(35% 0,100% 0,100% 80%);opacity:.9}}
+.ln2{{position:absolute;left:0;bottom:0;width:260px;height:260px;background:repeating-linear-gradient(115deg,transparent 0 16px,{V} 16px 18px);clip-path:polygon(0 20%,65% 100%,0 100%);opacity:.9}}
+"""
+rec = f'<div class="layer" style="background:#fff"></div><div class="ln1"></div><div class="ln2"></div><div class="layer" style="display:flex;align-items:center;justify-content:center">{logo(235,"light",6)}</div>'
+ver = f'''<div class="layer" style="background:#fff"></div><div class="ln1"></div><div class="ln2"></div>
+<div class="abs" style="left:70px;top:60px;display:flex;flex-direction:column;align-items:center">{qrblock(180)}</div>
+<div class="abs" style="left:350px;top:0;bottom:0;display:flex;align-items:center">{contacts(19)}</div>
+<div class="abs" style="left:350px;bottom:52px">{socials(38)}</div>'''
+models[6] = ("Lignes fines", page(rec, css), page(ver, css))
+
+# ── 07 Noir & néon violet ───────────────────────────────────────────────
+css = """
+.neon{position:absolute;left:0;right:0;height:3px;background:#9a72ff;box-shadow:0 0 12px 2px #7c4ae6}
+"""
+rec = f'<div class="layer" style="background:radial-gradient(ellipse at 50% 40%,#1b1230,#07070a 70%)"></div><div class="neon" style="top:40px"></div><div class="neon" style="bottom:40px"></div><div class="layer" style="display:flex;align-items:center;justify-content:center">{logo(225,"dark",6)}</div>'
+ver = f'''<div class="layer" style="background:radial-gradient(ellipse at 20% 20%,#1b1230,#07070a 70%)"></div><div class="neon" style="top:40px"></div><div class="neon" style="bottom:40px"></div>
+<div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(18.5,"dark")}</div>
+<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(160,mode="dark")}<div style="margin-top:20px">{socials(38,"dark")}</div></div>'''
+models[7] = ("Noir néon violet", page(rec, css), page(ver, css))
+
+# ── 08 Portrait vertical ────────────────────────────────────────────────
+css = f"""
+.topband{{position:absolute;left:0;right:0;top:0;height:330px;background:url({MARBLE['b']}) center/cover;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)}}
+.topline{{position:absolute;left:0;right:0;top:0;height:340px;background:{V};clip-path:polygon(0 72%,50% 100%,100% 72%,100% 69.5%,50% 97.5%,0 69.5%)}}
+"""
+rec = f'<div class="layer" style="background:#fff"></div><div class="topband"></div><div class="topline"></div><div class="abs" style="left:0;right:0;top:70px;display:flex;justify-content:center">{mono(185,"dark")}</div><div class="abs" style="left:0;right:0;top:480px;display:flex;justify-content:center">{wordmark(46,"light")}</div><div class="abs" style="left:0;right:0;bottom:0;height:10px;background:{V}"></div>'
+ver = f'''<div class="layer" style="background:#fff"></div><div class="topband" style="height:120px"></div>
+<div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19.5)}</div>
+<div class="abs" style="left:60px;bottom:60px;display:flex;flex-direction:column;align-items:center">{qrblock(170)}</div>
+<div class="abs" style="right:60px;bottom:64px">{socials(42)}</div>'''
+models[8] = ("Portrait vertical", page(rec, css, True), page(ver, css, True))
+
+# ── 09 Marbre blanc / verso violet ──────────────────────────────────────
+css = f"""
+.mw{{background:url({MARBLE['w']}) center/cover}}
+.vg{{background:linear-gradient(135deg,#5a2cc4,#25095f)}}
+"""
+rec = f'<div class="layer mw"></div><div class="layer" style="background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.92),rgba(255,255,255,.5) 70%)"></div><div class="abs" style="left:0;right:0;bottom:0;height:12px;background:{V}"></div><div class="layer" style="display:flex;align-items:center;justify-content:center">{logo(235,"light",6)}</div>'
+ver = f'''<div class="layer vg"></div><div class="layer" style="background:url({MARBLE['v']}) center/cover;opacity:.35;mix-blend-mode:screen"></div>
+<div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{contacts(19,"violet")}</div>
+<div class="abs" style="right:55px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(170,mode="dark")}<div style="margin-top:20px">{socials(40,"violet")}</div></div>'''
+models[9] = ("Marbre blanc & violet", page(rec, css), page(ver, css))
+
+# ── 10 QR en vedette ────────────────────────────────────────────────────
+css = f"""
+.big{{background:linear-gradient(135deg,#0c0c10,#1c1030)}}
+"""
+rec = f'''<div class="layer" style="background:#fff"></div><div class="abs" style="left:0;top:0;bottom:0;width:300px;background:url({MARBLE['b']}) center/cover;clip-path:polygon(0 0,80% 0,100% 50%,80% 100%,0 100%)"></div>
+<div class="abs" style="left:0;top:0;bottom:0;width:300px;display:flex;align-items:center;justify-content:center;padding-right:36px">{mono(135,"dark")}</div>
+<div class="abs" style="left:325px;top:60px">{wordmark(40,"light",sarl=False,tag=False).replace('align-items:center','align-items:flex-start')}</div>
+<div class="abs" style="left:325px;top:0;bottom:0;display:flex;align-items:center">{contacts(17.5)}</div><div class="abs" style="left:325px;bottom:40px">{socials(36)}</div>'''
+ver = f'''<div class="layer big"></div><div class="abs" style="left:60px;top:0;bottom:0;display:flex;align-items:center">{logo(150,"dark",6,wm=34)}</div>
+<div class="abs" style="right:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center">{qrblock(220,"Scannez · Notre site","dark")}</div>'''
+models[10] = ("QR en vedette", page(rec, css), page(ver, css))
+
+meta = []
+for n, (title, r, v) in models.items():
+    for side, html in (("recto", r), ("verso", v)):
+        fn = f"m{n:02d}_{side}.html"
+        open(os.path.join(OUT, fn), "w").write(html)
+    meta.append({"n": n, "title": title, "portrait": n == 8})
+json.dump(meta, open(os.path.join(HERE, "meta.json"), "w"), ensure_ascii=False)
+print("ok", len(meta))
