@@ -309,7 +309,7 @@ css = f"""
 .topband{{position:absolute;left:0;right:0;top:0;height:330px;background:url({MARBLE['b']}) center/cover;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)}}
 .topline{{position:absolute;left:0;right:0;top:0;height:340px;background:{V};clip-path:polygon(0 72%,50% 100%,100% 72%,100% 69.5%,50% 97.5%,0 69.5%)}}
 """
-rec = f'<div class="layer" style="background:#fff"></div><div class="topband"></div><div class="topline"></div><div class="abs" style="left:0;right:0;top:70px;display:flex;justify-content:center">{mono(185,"dark")}</div><div class="abs" style="left:0;right:0;top:480px;display:flex;justify-content:center">{wordmark(46,"light")}</div><div class="abs" style="left:0;right:0;bottom:0;height:10px;background:{V}"></div>'
+rec = f'<div class="layer" style="background:#fff"></div><div class="topband"></div><div class="topline"></div><div class="abs" style="left:0;right:0;top:58px;display:flex;justify-content:center">{mono(148,"dark")}</div><div class="abs" style="left:0;right:0;top:480px;display:flex;justify-content:center">{wordmark(46,"light")}</div><div class="abs" style="left:0;right:0;bottom:0;height:10px;background:{V}"></div>'
 ver = f'''<div class="layer" style="background:#fff"></div><div class="topband" style="height:120px"></div>
 <div class="abs" style="left:60px;top:150px">{contacts(19.5)}</div>
 <div class="abs" style="left:60px;bottom:48px;display:flex;flex-direction:column;align-items:center">{qrblock(168)}</div>
